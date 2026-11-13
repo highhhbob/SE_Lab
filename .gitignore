@@ -1,0 +1,16 @@
+# ---- 本地工具与临时产物 ----
+.tools/
+.tmp/
+*.log
+
+# ---- 课程下发的模板材料（不纳入版本管理） ----
+Lab2/实验2_模板/
+
+# ---- 报告源文件（按要求 report 文件不提交） ----
+report.md
+report.html
+Lab2/src/report/
+
+# ---- UI 渲染中间产物与提交包 ----
+Lab2/src/ui/out/
+Lab2/*.zip
