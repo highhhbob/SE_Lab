@@ -434,7 +434,7 @@ def login_page() -> str:
 
 def ledgers_page() -> str:
     cards = [
-        ("云南毕业旅行", "2026-07-15 创建", "1,826.40", "4", "b", "管理员", "刚刚", ["李", "杨", "王", "陈"]),
+        ("云南毕业旅行", "2026-07-15 创建", "5,000.00", "4", "b", "管理员", "刚刚", ["李", "杨", "王", "陈"]),
         ("合租 · 望江公寓", "2026-08-15 创建", "3,240.00", "3", "g", "审核员", "2 小时前", ["李", "王", "赵"]),
         ("周末露营小队", "2026-09-20 创建", "680.00", "6", "o", "成员", "昨天", ["李", "陈", "周", "吴"]),
     ]
@@ -912,7 +912,7 @@ def members_page() -> str:
           <table>
             <thead><tr><th style="width:110px">时间</th><th style="width:120px">成员</th><th>动作</th><th style="width:120px">邀请码</th><th style="width:80px">结果</th></tr></thead>
             <tbody>
-              <tr><td class="muted">10-03 18:40</td><td>陈嘉禾</td><td>使用邀请码加入账本</td><td class="mono small">H7K9-2M4Q</td><td><span class="tag green">成功</span></td></tr>
+              <tr><td class="muted">10-03 18:40</td><td>陈嘉禾</td><td>使用邀请码加入账本</td><td class="mono small">M4QX-7B2K</td><td><span class="tag green">成功</span></td></tr>
               <tr><td class="muted">10-02 09:12</td><td>王雨桐</td><td>使用邀请码加入账本</td><td class="mono small">T3RN-8WQ2</td><td><span class="tag green">成功</span></td></tr>
               <tr><td class="muted">10-01 20:05</td><td>杨坤</td><td>使用邀请码加入账本</td><td class="mono small">A9KD-5SX7</td><td><span class="tag green">成功</span></td></tr>
               <tr><td class="muted">09-30 21:16</td><td>—</td><td>撤销未使用邀请码</td><td class="mono small">Q2LM-6YT4</td><td><span class="tag gray">已撤销</span></td></tr>
