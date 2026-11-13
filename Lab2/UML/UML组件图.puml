@@ -1,0 +1,63 @@
+@startuml "UML组件图：模块划分与依赖"
+/' 多人共享记账系统 —— 组件图：9 个模块的划分、职责边界与依赖方向
+   对应需求：全部功能模块；REQ-019、REQ-028 '/
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans SC"
+skinparam defaultFontSize 13
+skinparam dpi 144
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #64748B
+skinparam ArrowFontColor #334155
+skinparam ArrowFontSize 11
+skinparam componentBorderColor #94A3B8
+skinparam componentBackgroundColor #FFFFFF
+skinparam componentFontColor #0F172A
+skinparam packageBorderColor #CBD5E1
+skinparam packageBackgroundColor #F8FAFC
+skinparam packageFontColor #1E293B
+skinparam databaseBorderColor #94A3B8
+skinparam databaseBackgroundColor #FFFFFF
+skinparam nodesep 38
+skinparam ranksep 52
+
+package "业务模块（模块化单体）" {
+  component "M1 账号与认证" as M1
+  component "M2 账本与成员" as M2
+  component "M3 收支录入" as M3
+  component "M4 审核与状态" as M4
+  component "M5 查询与统计" as M5
+  component "M6 预算" as M6
+  component "M7 结算" as M7
+  component "M8 日志与审计" as M8
+}
+
+component "M9 平台基础" as M9
+
+database "MySQL 8\n（InnoDB）" as DB
+
+' 模块之间的业务依赖
+M2 --> M1 : 身份与会话
+M3 --> M2 : 成员与权限校验
+M4 --> M3 : 读取记录 / 驱动状态机
+M5 --> M3 : 只读已审核数据
+M6 --> M3 : 汇总有效支出
+M7 --> M3 : 取区间已审核支出
+M7 --> M5 : 复用统计口径
+M8 ..> M3 : 订阅审计事件
+
+' 横切能力：所有模块共用同一套平台服务
+M3 ..> M9 : 权限 / 事务 / 金额
+M3 --> DB : 仓储
+M5 --> DB : 只读查询
+M7 --> DB : 快照与明细
+M8 --> DB : 日志
+
+note right of M9
+  M1~M8 的每个业务请求都必须同时经过
+  身份认证与账本级权限校验（REQ-001、REQ-024）；
+  M2/M3/M4/M7 的写操作统一走 M9 的事务边界，
+  审核、更正、作废与结算不得产生半完成状态（REQ-025）。
+end note
+@enduml

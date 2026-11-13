@@ -1,0 +1,87 @@
+@startuml "UML用例图：参与者与用例"
+/' 多人共享记账系统 —— 用例图：四类参与者与账本级权限
+   对应需求：REQ-001~REQ-005、REQ-010、REQ-014~REQ-020、REQ-029~REQ-031 '/
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans SC"
+skinparam defaultFontSize 13
+skinparam dpi 144
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #64748B
+skinparam ArrowFontColor #334155
+skinparam ArrowFontSize 11
+skinparam usecaseBorderColor #94A3B8
+skinparam usecaseBackgroundColor #FFFFFF
+skinparam actorBorderColor #64748B
+skinparam actorBackgroundColor #FFFFFF
+skinparam rectangleBorderColor #CBD5E1
+skinparam rectangleBackgroundColor #F8FAFC
+skinparam packageBorderColor #CBD5E1
+skinparam nodesep 18
+skinparam ranksep 26
+left to right direction
+
+actor "游客" as Guest
+actor "普通成员" as Member
+actor "审核员" as Reviewer
+actor "管理员" as Admin
+
+rectangle "多人共享记账系统（第一期）" {
+  usecase "注册账号" as UC01
+  usecase "验证邮箱" as UC02
+  usecase "登录" as UC03
+  usecase "重置密码" as UC04
+  usecase "创建账本" as UC05
+  usecase "生成/撤销邀请码" as UC06
+  usecase "使用邀请码加入" as UC07
+  usecase "分配成员角色" as UC08
+  usecase "退出或移除成员" as UC09
+  usecase "提交收支记录" as UC10
+  usecase "分摊支出" as UC11
+  usecase "修改或撤回记录" as UC12
+  usecase "审核 / 驳回记录" as UC13
+  usecase "更正已审核记录" as UC14
+  usecase "作废已审核记录" as UC15
+  usecase "多条件查询记录" as UC16
+  usecase "查看统计" as UC17
+  usecase "设置月度预算" as UC18
+  usecase "生成结算快照" as UC19
+  usecase "查询操作日志" as UC20
+}
+
+Guest --> UC01
+Guest --> UC03
+Guest --> UC04
+UC01 ..> UC02 : <<include>>
+
+Member --> UC07
+Member --> UC10
+Member --> UC12
+Member --> UC16
+Member --> UC17
+Member --> UC09
+Member --> UC20 : 仅本人操作
+
+Reviewer --> UC13
+Reviewer --> UC14
+Reviewer --> UC15
+Reviewer --> UC16
+Reviewer --> UC20
+
+Admin --> UC05
+Admin --> UC06
+Admin --> UC08
+Admin --> UC09
+Admin --> UC18
+Admin --> UC19
+Admin --> UC20
+Admin --> UC13 : 需兼具审核权
+
+UC11 .> UC10 : <<extend>>
+
+note right of UC13
+  任何角色都不得审核自己提交的记录；
+  权限判断在服务端完成（REQ-004、REQ-010）。
+end note
+@enduml

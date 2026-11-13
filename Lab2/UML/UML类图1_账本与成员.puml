@@ -1,0 +1,104 @@
+@startuml "UML类图（一）：账本与成员"
+/' 多人共享记账系统 —— 领域模型（一）身份、账本与成员
+   对应需求：REQ-001~REQ-005、REQ-029~REQ-031 '/
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans SC"
+skinparam defaultFontSize 13
+skinparam dpi 144
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam ArrowColor #64748B
+skinparam ArrowFontColor #334155
+skinparam ArrowFontSize 11
+skinparam classBorderColor #94A3B8
+skinparam classBackgroundColor #FFFFFF
+skinparam classHeaderBackgroundColor #EEF2F7
+skinparam classFontColor #0F172A
+skinparam classAttributeIconSize 0
+skinparam packageBorderColor #CBD5E1
+skinparam packageBackgroundColor #F8FAFC
+skinparam packageFontColor #1E293B
+skinparam nodesep 34
+skinparam ranksep 46
+skinparam linetype ortho
+hide empty members
+
+package "身份与认证" as P_IDENTITY {
+  class "用户\nUser" as User {
+    - id: Long
+    - username: String
+    - email: String
+    - passwordHash: String
+    - emailVerified: Boolean
+    + verifyEmail(code): void
+    + resetPassword(newPassword): void
+  }
+  class "会话\nSession" as Session {
+    - token: String
+    - lastActiveAt: DateTime
+    - expiresAt: DateTime
+  }
+  class "验证码\nVerificationCode" as VerificationCode {
+    - codeHash: String
+    - purpose: CodePurpose
+    - expiresAt: DateTime
+    - usedAt: DateTime
+  }
+}
+
+package "账本与成员" as P_LEDGER {
+  class "账本\nLedger" as Ledger {
+    - id: Long
+    - name: String
+    - timezone: String
+    - createdAt: DateTime
+  }
+  class "成员关系\nMembership" as Membership {
+    - id: Long
+    - roles: Set<Role>
+    - status: MembershipStatus
+    - joinedAt: DateTime
+    + hasRole(role): Boolean
+    + isAdmin(): Boolean
+    + canReview(): Boolean
+  }
+  class "邀请码\nInvitation" as Invitation {
+    - code: String
+    - expiresAt: DateTime
+    - status: InvitationStatus
+    + use(user): void
+    + revoke(): void
+  }
+  class "收支类别\nCategory" as Category {
+    - name: String
+    - type: EntryType
+  }
+  enum "角色\nRole" as Role {
+    MEMBER
+    REVIEWER
+    ADMIN
+  }
+  enum "成员状态\nMembershipStatus" as MembershipStatus {
+    ACTIVE
+    LEFT
+    REMOVED
+  }
+  enum "邀请状态\nInvitationStatus" as InvitationStatus {
+    UNUSED
+    USED
+    REVOKED
+    EXPIRED
+  }
+}
+
+User "1" -- "0..*" Session : 会话
+User "1" -- "0..*" VerificationCode : 验证码
+User "1" -- "0..*" Membership : 加入
+Ledger "1" *-- "1..*" Membership : 成员
+Ledger "1" o-- "0..*" Invitation : 邀请
+Ledger "1" o-- "1..*" Category : 分类
+Membership ..> Role
+Membership ..> MembershipStatus
+Invitation ..> InvitationStatus
+@enduml

@@ -14,3 +14,7 @@ Lab2/src/report/
 # ---- UI 渲染中间产物与提交包 ----
 Lab2/src/ui/out/
 Lab2/*.zip
+
+# UI 截图时的浏览器配置目录
+.edge-profile/
+**/.edge-profile/

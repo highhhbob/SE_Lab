@@ -1,0 +1,63 @@
+@startuml "UML时序图：并发审核"
+/' 多人共享记账系统 —— 时序图：两名审核员并发处理同一条待审核记录
+   对应需求：REQ-004、REQ-009、REQ-010、REQ-025 '/
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans SC"
+skinparam defaultFontSize 13
+skinparam dpi 144
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam ArrowColor #64748B
+skinparam ArrowFontColor #334155
+skinparam ArrowFontSize 11
+skinparam sequenceLifeLineBorderColor #CBD5E1
+skinparam sequenceParticipantBackgroundColor #FFFFFF
+skinparam sequenceParticipantBorderColor #94A3B8
+skinparam sequenceGroupBackgroundColor #F8FAFC
+skinparam sequenceGroupBorderColor #CBD5E1
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #FCD34D
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 120
+
+actor "审核员 A" as A
+actor "审核员 B" as B
+participant "审核接口" as C
+participant "审核服务" as S
+participant "记录仓储" as R
+participant "日志服务" as L
+database "MySQL" as DB
+
+par 审核员 A 提交"通过"
+  A -> C : 点击通过
+  C -> S : approve(entryId, actorId)
+  S -> S : 校验审核权且非提交人
+  S -> R : findById(entryId)
+  R -> DB : SELECT ... FOR UPDATE
+  DB --> R : 记录（PENDING, v3）
+  S -> S : 状态机校验 PENDING→APPROVED
+  S -> R : updateStatus(APPROVED, v3)
+  R -> DB : UPDATE ... WHERE status='PENDING'
+  DB --> R : 影响 1 行
+  S -> L : 记录审核日志
+  S --> C : 成功
+  C --> A : 200 OK
+else 审核员 B 并发提交"驳回"
+  B -> C : 点击驳回并填写原因
+  C -> S : reject(entryId, reason, actorId)
+  S -> S : 校验审核权且非提交人
+  S -> R : findById(entryId)
+  R -> DB : SELECT ... FOR UPDATE
+  DB --> R : 记录（APPROVED, v4）
+  S -> S : 校验失败：记录已离开待审核
+  S --> C : 409：记录状态已变化
+  C --> B : 提示并刷新列表
+end
+
+note over S, DB
+  并发控制：状态迁移使用条件更新
+  （WHERE status='PENDING'）与乐观锁 version，
+  只有一个审核结果能生效（REQ-010、REQ-025）。
+end note
+@enduml

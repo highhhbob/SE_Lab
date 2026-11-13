@@ -1,0 +1,116 @@
+@startuml "UML类图（二）：记账、审核与结算"
+/' 多人共享记账系统 —— 领域模型（二）收支记录、审核、预算、结算与日志
+   对应需求：REQ-006~REQ-021 '/
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans SC"
+skinparam defaultFontSize 13
+skinparam dpi 144
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam ArrowColor #64748B
+skinparam ArrowFontColor #334155
+skinparam ArrowFontSize 11
+skinparam classBorderColor #94A3B8
+skinparam classBackgroundColor #FFFFFF
+skinparam classHeaderBackgroundColor #EEF2F7
+skinparam classFontColor #0F172A
+skinparam classAttributeIconSize 0
+skinparam packageBorderColor #CBD5E1
+skinparam packageBackgroundColor #F8FAFC
+skinparam packageFontColor #1E293B
+skinparam nodesep 30
+skinparam ranksep 40
+skinparam linetype ortho
+hide empty members
+
+package "记账与审核" as P_ENTRY {
+  class "收支记录\nEntry" as Entry {
+    - id: Long
+    - type: EntryType
+    - amount: Money
+    - businessDate: Date
+    - splitMode: SplitMode
+    - status: EntryStatus
+    - requestKey: String
+    - version: int
+    + approve(reviewer): void
+    + reject(reviewer, reason): void
+    + withdraw(): void
+    + voidEntry(reviewer, reason): void
+  }
+  class "分摊明细\nEntryShare" as EntryShare {
+    - amount: Money
+  }
+  class "更正申请\nCorrection" as Correction {
+    - originalEntryId: Long
+    - replacementEntryId: Long
+    - reason: String
+    - status: CorrectionStatus
+    - reviewedAt: DateTime
+  }
+  class "金额\nMoney" as Money <<值对象>> {
+    - cents: Long
+    + plus(other): Money
+    + split(n): Money[]
+    + toYuan(): String
+  }
+  enum "记录状态\nEntryStatus" as EntryStatus {
+    PENDING
+    APPROVED
+    REJECTED
+    WITHDRAWN
+    CORRECTED
+    VOIDED
+  }
+  enum "分摊方式\nSplitMode" as SplitMode {
+    AVERAGE
+    CUSTOM
+  }
+  enum "更正状态\nCorrectionStatus" as CorrectionStatus {
+    PENDING
+    APPROVED
+    REJECTED
+  }
+}
+
+package "预算、结算与审计" as P_SETTLE {
+  class "预算\nBudget" as Budget {
+    - month: String
+    - amount: Money
+    + usageRate(): Decimal
+    + level(): BudgetLevel
+  }
+  class "结算快照\nSettlement" as Settlement {
+    - periodStart: Date
+    - periodEnd: Date
+    - confirmedAt: DateTime
+    - status: SettlementStatus
+    + isImmutable(): Boolean
+  }
+  class "结算明细\nSettlementLine" as SettlementLine {
+    - paid: Money
+    - share: Money
+    - net: Money
+    - type: LineType
+  }
+  class "操作日志\nOperationLog" as OperationLog {
+    - action: String
+    - targetType: String
+    - targetId: Long
+    - result: String
+    - createdAt: DateTime
+  }
+}
+
+
+Entry "1" *-- "1..*" EntryShare : 分摊
+Entry "1" -- "0..1" Correction : 更正
+Entry ..> Money
+EntryShare ..> Money
+Entry ..> EntryStatus
+Entry ..> SplitMode
+Correction ..> CorrectionStatus
+
+Settlement "1" *-- "1..*" SettlementLine : 明细
+@enduml

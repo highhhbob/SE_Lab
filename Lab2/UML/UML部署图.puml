@@ -1,0 +1,57 @@
+@startuml "UML部署图：第一期部署方案"
+/' 多人共享记账系统 —— 部署图：B/S 结构的物理部署
+   对应需求：REQ-023、REQ-024、REQ-027、REQ-028 '/
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans SC"
+skinparam defaultFontSize 13
+skinparam dpi 144
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #64748B
+skinparam ArrowFontColor #334155
+skinparam ArrowFontSize 11
+skinparam nodeBorderColor #94A3B8
+skinparam nodeBackgroundColor #F8FAFC
+skinparam databaseBackgroundColor #FFFFFF
+skinparam componentBackgroundColor #FFFFFF
+skinparam componentBorderColor #94A3B8
+skinparam nodesep 44
+skinparam ranksep 54
+
+node "用户终端" as Client {
+  component "浏览器\nVue 3 SPA" as SPA
+  component "本地存储\n仅缓存界面状态" as Local
+}
+
+node "接入服务器（Nginx）" as Web {
+  component "静态资源\nHTML / JS / CSS" as Static
+  component "反向代理\nHTTPS + 限流" as Proxy
+}
+
+node "应用服务器（Spring Boot 3）" as App {
+  component "REST 接口层\nController" as Api
+  component "应用服务\n业务编排 + 事务" as Service
+  component "领域服务\n分摊 / 状态机 / 结算" as Domain
+  component "会话与幂等存储\nRedis（可选）" as Cache
+}
+
+node "数据库服务器" as DBServer {
+  database "MySQL 8\nInnoDB" as DB
+}
+
+node "邮件网关" as Mail {
+  component "SMTP 邮件服务" as SMTP
+}
+
+Client --> Web : HTTPS
+SPA --> Proxy : REST / JSON
+Local ..> SPA
+Proxy --> App : HTTP 1.1
+Api --> Service
+Service --> Domain
+Service --> Cache : 会话 / 幂等键
+Service --> DB : JDBC / 事务
+Domain --> DB
+Service --> SMTP : 验证码 / 重置邮件
+@enduml

@@ -1,0 +1,67 @@
+@startuml "UML活动图：记账到审核的业务流程"
+/' 多人共享记账系统 —— 活动图：提交支出 → 校验与分摊 → 审核 → 计入统计
+   对应需求：REQ-006~REQ-011、REQ-021、REQ-022 '/
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans SC"
+skinparam defaultFontSize 13
+skinparam dpi 144
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #64748B
+skinparam ArrowFontColor #334155
+skinparam ArrowFontSize 11
+skinparam activityBorderColor #94A3B8
+skinparam activityBackgroundColor #FFFFFF
+skinparam activityDiamondBorderColor #94A3B8
+skinparam activityDiamondBackgroundColor #FFFFFF
+skinparam swimlaneBorderColor #CBD5E1
+skinparam swimlaneTitleBackgroundColor #EEF2F7
+skinparam nodesep 20
+skinparam ranksep 24
+
+|成员|
+start
+:录入支出：类别、金额、\n付款人、参与成员、业务日期;
+:选择分摊方式;
+|系统|
+if (金额与日期合法?) then (否)
+  :返回具体错误字段;
+  stop
+endif
+if (分摊方式?) then (平均分摊)
+  :换算为"分"并按加入顺序\n逐人补 1 分尾差;
+else (自定义分摊)
+  :校验各成员金额之和\n等于支出总额;
+endif
+if (requestKey 是否已存在?) then (是)
+  :返回首次成功结果;
+  stop
+endif
+:保存待审核记录与分摊明细;
+:写入操作日志;
+|审核员|
+:打开待审核队列;
+if (提交人是本人?) then (是)
+  :服务端拒绝审核;
+  stop
+endif
+if (审核结果?) then (驳回)
+  :填写驳回原因;
+  |系统|
+  :待审核 → 已驳回;
+  |成员|
+  :修改后重新提交;
+  |系统|
+  :已驳回 → 待审核\n（记录编号不变）;
+  stop
+else (通过)
+  |系统|
+  :待审核 → 已审核;
+  :计入统计、预算与结算范围;
+  :写日志并通知提交人;
+endif
+|成员|
+:收到审核结果通知;
+stop
+@enduml

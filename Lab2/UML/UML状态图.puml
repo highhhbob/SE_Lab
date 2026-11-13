@@ -1,0 +1,53 @@
+@startuml "UML状态图：收支记录状态机"
+/' 多人共享记账系统 —— 状态图：六种状态与全部合法迁移
+   对应需求：REQ-009~REQ-013、REQ-019 '/
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans SC"
+skinparam defaultFontSize 13
+skinparam dpi 144
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #64748B
+skinparam ArrowFontColor #334155
+skinparam ArrowFontSize 11
+skinparam stateBorderColor #94A3B8
+skinparam stateBackgroundColor #FFFFFF
+skinparam stateFontColor #0F172A
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #FCD34D
+skinparam nodesep 34
+skinparam ranksep 44
+left to right direction
+
+state "待审核\nPENDING" as PENDING
+state "已审核\nAPPROVED" as APPROVED
+state "已驳回\nREJECTED" as REJECTED
+state "已撤回\nWITHDRAWN" as WITHDRAWN
+state "已更正\nCORRECTED" as CORRECTED
+state "已作废\nVOIDED" as VOIDED
+
+[*] --> PENDING : 提交收入 / 支出
+PENDING --> APPROVED : 审核通过\n（有审核权且非提交人）
+PENDING --> REJECTED : 审核驳回\n（必须填写原因）
+PENDING --> WITHDRAWN : 提交人撤回
+REJECTED --> PENDING : 修改后重新提交\n（记录编号不变）
+APPROVED --> CORRECTED : 更正通过\n（生成关联替换记录）
+APPROVED --> VOIDED : 作废\n（有审核权且非提交人）
+
+WITHDRAWN --> [*]
+CORRECTED --> [*]
+VOIDED --> [*]
+
+note bottom of PENDING
+  禁止：待审核直接作废、非提交人修改业务内容
+end note
+
+note bottom of APPROVED
+  禁止：直接修改或删除；更正、作废必须填写原因
+end note
+
+note bottom of REJECTED
+  禁止：驳回后直接审核通过
+end note
+@enduml
