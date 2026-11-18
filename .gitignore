@@ -18,3 +18,15 @@ Lab2/*.zip
 # UI 截图时的浏览器配置目录
 .edge-profile/
 **/.edge-profile/
+
+# ---- Lab3 构建产物、运行数据与报告相关 ----
+Lab3/code/build/
+Lab3/code/run/
+Lab3/code/cppcheck.txt
+Lab3/code/cpplint*.txt
+Lab3/code/**/__pycache__/
+Lab3/screenshots/
+Lab3/实验报告.md
+Lab3/*.zip
+__pycache__/
+*.pyc
