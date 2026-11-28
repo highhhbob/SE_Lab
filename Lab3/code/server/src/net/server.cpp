@@ -98,7 +98,11 @@ void Server::run() {
                sizeof(reuse));
   sockaddr_in address{};
   address.sin_family = AF_INET;
-  address.sin_addr.s_addr = htonl(INADDR_ANY);
+  if (::inet_pton(AF_INET, host_.c_str(), &address.sin_addr) != 1) {
+    ::closesocket(listener);
+    WSACleanup();
+    throw AppError("NETWORK_ERROR", "invalid bind host: " + host_);
+  }
   address.sin_port = htons(static_cast<std::uint16_t>(port_));
   if (::bind(listener, reinterpret_cast<sockaddr*>(&address), sizeof(address)) == SOCKET_ERROR) {
     ::closesocket(listener);
@@ -110,7 +114,7 @@ void Server::run() {
     WSACleanup();
     throw AppError("NETWORK_ERROR", "cannot listen on port " + std::to_string(port_));
   }
-  log_line("[server] listening on 0.0.0.0:" + std::to_string(port_) + " db=" + db_path_);
+  log_line("[server] listening on " + host_ + ":" + std::to_string(port_) + " db=" + db_path_);
   while (true) {
     SOCKET client = ::accept(listener, nullptr, nullptr);
     if (client == INVALID_SOCKET) continue;

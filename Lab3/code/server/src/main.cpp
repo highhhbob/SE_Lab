@@ -19,6 +19,7 @@ void print_usage() {
 int main(int argc, char** argv) {
   int port = 8765;
   std::string db_path = "ledger.db";
+  std::string host = "127.0.0.1";
   bool force_seed = false;
   for (int i = 1; i < argc; ++i) {
     const std::string argument = argv[i];
@@ -26,6 +27,8 @@ int main(int argc, char** argv) {
       port = std::atoi(argv[++i]);
     } else if (argument == "--db" && i + 1 < argc) {
       db_path = argv[++i];
+    } else if (argument == "--host" && i + 1 < argc) {
+      host = argv[++i];
     } else if (argument == "--seed") {
       force_seed = true;
     } else if (argument == "--help" || argument == "-h") {
@@ -46,7 +49,7 @@ int main(int argc, char** argv) {
       ledger::seed_demo_data(db, repo);
       std::cout << "[server] demo data seeded (alice/bob/carol/dave, password like Alice1234)\n";
     }
-    ledger::Server server(port, db_path);
+    ledger::Server server(port, db_path, host);
     server.run();
   } catch (const std::exception& error) {
     std::cerr << "[server] fatal: " << error.what() << "\n";

@@ -30,3 +30,9 @@ Lab3/实验报告.md
 Lab3/*.zip
 __pycache__/
 *.pyc
+
+# ---- Lab3 便携版构建产物 ----
+Lab3/code/client/build/
+Lab3/code/client/dist/
+Lab3/code/client/*.spec
+Lab3/code/client/ledger_server.exe

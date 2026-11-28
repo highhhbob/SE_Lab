@@ -46,6 +46,20 @@ cmake --build build
 python client\main.py --host 127.0.0.1 --port 8765
 ```
 
+## Windows 便携版（双击启动）
+
+```powershell
+cd client
+powershell -ExecutionPolicy Bypass -File build_portable.ps1
+```
+
+输出 `client\dist\合账\合账.exe`，双击即可。启动器会自动在后台拉起随包携带的
+`ledger_server.exe`（仅监听 127.0.0.1），数据写入 `%APPDATA%\HeZhang\`，关闭窗口时
+自动结束后台服务端。首次启动会写入演示数据。
+
+多人共享时，在一台机器上运行 `ledger_server.exe --host 0.0.0.0 --port 8765`，
+其他机器用 `合账.exe --connect 192.168.1.10:8765` 连接。
+
 演示账号（密码规则：首字母大写 + 数字）：
 
 | 用户名 | 密码 | 角色 |
