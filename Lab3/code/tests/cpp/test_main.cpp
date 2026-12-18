@@ -51,6 +51,12 @@ void test_money() {
   check_throws([] { Money::parse("1.001"); }, "VALIDATION_ERROR", "reject three decimals");
   check_throws([] { Money::parse("abc"); }, "VALIDATION_ERROR", "reject non-digit");
   check_throws([] { Money::parse(""); }, "VALIDATION_ERROR", "reject empty");
+  check(Money::parse("92233720368547758.07").cents() == 9223372036854775807LL,
+        "parse int64 max boundary");
+  check_throws([] { Money::parse("92233720368547758.08"); }, "VALIDATION_ERROR",
+               "reject amount overflowing cents");
+  check_throws([] { Money::parse("999999999999999999.99"); }, "VALIDATION_ERROR",
+               "reject huge amount before multiplication");
 }
 
 void test_split() {

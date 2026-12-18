@@ -239,17 +239,19 @@ std::vector<EntryRow> Repository::query_entries_for_review(std::int64_t ledger_i
   return query_entries(filter, total);
 }
 
-void Repository::update_entry_content(std::int64_t entry_id, const Entry& content,
-                                      std::int64_t now) {
+bool Repository::update_entry_content(std::int64_t entry_id, const Entry& content,
+                                      std::int64_t now, int expected_version) {
   Statement stmt(db_,
                  "UPDATE entries SET category_id = ?, amount_cents = ?, business_date = ?, "
                  "payer_id = ?, split_mode = ?, note = ?, "
                  "status = CASE WHEN status = 'REJECTED' THEN 'PENDING' ELSE status END, "
-                 "version = version + 1, updated_at = ? WHERE id = ?");
+                 "version = version + 1, updated_at = ? "
+                 "WHERE id = ? AND version = ? AND status IN ('PENDING', 'REJECTED')");
   stmt.bind(1, content.category_id).bind(2, content.amount.cents()).bind(3, content.business_date)
       .bind(4, content.payer_id).bind(5, to_string(content.split_mode)).bind(6, content.note)
-      .bind(7, now).bind(8, entry_id);
+      .bind(7, now).bind(8, entry_id).bind(9, expected_version);
   stmt.step();
+  return db_.changes() == 1;
 }
 
 bool Repository::approve_entry(std::int64_t entry_id, int expected_version,

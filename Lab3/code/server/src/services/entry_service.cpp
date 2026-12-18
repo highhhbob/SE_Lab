@@ -238,6 +238,18 @@ Json EntryService::update_entry(const SessionContext& context, const Json& data)
 
   const std::int64_t now = now_epoch();
   Transaction tx(db_);
+  Entry content = *entry;
+  content.category_id = draft.category_id;
+  content.amount = draft.amount;
+  content.business_date = draft.business_date;
+  content.payer_id = draft.payer_id;
+  content.split_mode = draft.split_mode;
+  content.note = draft.note;
+  const int expected_version = static_cast<int>(
+      optional_int(data, "version").value_or(entry->version));
+  if (!repo_.update_entry_content(entry_id, content, now, expected_version)) {
+    throw conflict("entry has changed, please reload");
+  }
   {
     Statement del(db_, "DELETE FROM entry_shares WHERE entry_id = ?");
     del.bind(1, entry_id);
@@ -246,14 +258,6 @@ Json EntryService::update_entry(const SessionContext& context, const Json& data)
   for (const auto& [membership_id, amount] : draft.shares) {
     repo_.insert_entry_share(entry_id, membership_id, amount.cents());
   }
-  Entry content = *entry;
-  content.category_id = draft.category_id;
-  content.amount = draft.amount;
-  content.business_date = draft.business_date;
-  content.payer_id = draft.payer_id;
-  content.split_mode = draft.split_mode;
-  content.note = draft.note;
-  repo_.update_entry_content(entry_id, content, now);
   repo_.insert_log(entry->ledger_id, context.user.id, "ENTRY_UPDATE", "entry", entry_id, "SUCCESS",
                    "", now);
   tx.commit();

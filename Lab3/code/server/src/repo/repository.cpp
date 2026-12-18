@@ -331,9 +331,10 @@ bool Repository::mark_invitation_used(std::int64_t invitation_id, std::int64_t m
   return db_.changes() == 1;
 }
 
-bool Repository::revoke_invitation(std::int64_t invitation_id) {
-  Statement stmt(db_, "UPDATE invitations SET status = 'REVOKED' WHERE id = ? AND status = 'UNUSED'");
-  stmt.bind(1, invitation_id);
+bool Repository::revoke_invitation(std::int64_t ledger_id, std::int64_t invitation_id) {
+  Statement stmt(db_, "UPDATE invitations SET status = 'REVOKED' "
+                      "WHERE id = ? AND ledger_id = ? AND status = 'UNUSED'");
+  stmt.bind(1, invitation_id).bind(2, ledger_id);
   stmt.step();
   return db_.changes() == 1;
 }

@@ -55,6 +55,9 @@ Money Money::parse(const std::string& text) {
     fraction *= 10;
     ++fraction_digits;
   }
+  if (integer_part > (std::numeric_limits<std::int64_t>::max() - fraction) / 100) {
+    throw validation_error("amount is too large");
+  }
   const std::int64_t total = integer_part * 100 + fraction;
   return Money::from_cents(negative ? -total : total);
 }

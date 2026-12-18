@@ -89,7 +89,7 @@ class Repository {
   std::optional<Invitation> find_invitation_by_code(const std::string& code);
   bool mark_invitation_used(std::int64_t invitation_id, std::int64_t membership_id,
                             std::int64_t now);
-  bool revoke_invitation(std::int64_t invitation_id);
+  bool revoke_invitation(std::int64_t ledger_id, std::int64_t invitation_id);
   std::vector<Invitation> list_invitations(std::int64_t ledger_id);
 
   void insert_category(std::int64_t ledger_id, const std::string& name, EntryType type);
@@ -107,7 +107,8 @@ class Repository {
   std::vector<EntryRow> query_entries(const EntryFilter& filter, int* total);
   std::vector<EntryRow> query_entries_for_review(std::int64_t ledger_id, int* total,
                                                  int page, int page_size);
-  void update_entry_content(std::int64_t entry_id, const Entry& content, std::int64_t now);
+  bool update_entry_content(std::int64_t entry_id, const Entry& content, std::int64_t now,
+                            int expected_version);
   bool approve_entry(std::int64_t entry_id, int expected_version, std::int64_t reviewer_id,
                      std::int64_t now);
   bool reject_entry(std::int64_t entry_id, int expected_version, std::int64_t reviewer_id,

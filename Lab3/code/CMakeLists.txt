@@ -48,6 +48,16 @@ if(TEST_SOURCES)
   target_link_libraries(ledger_tests PRIVATE ledger_core)
   target_include_directories(ledger_tests PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/server/include ${THIRD_PARTY})
-  add_test(NAME cpp_unit COMMAND ledger_tests)
   enable_testing()
+  add_test(NAME cpp_unit COMMAND ledger_tests)
+endif()
+
+# ---- Optional gcov coverage build ----
+option(LEDGER_COVERAGE "Instrument handwritten C++ with gcov coverage" OFF)
+if(LEDGER_COVERAGE)
+  target_compile_options(ledger_core PUBLIC --coverage -O0 -g)
+  target_link_options(ledger_server PRIVATE --coverage)
+  if(TARGET ledger_tests)
+    target_link_options(ledger_tests PRIVATE --coverage)
+  endif()
 endif()

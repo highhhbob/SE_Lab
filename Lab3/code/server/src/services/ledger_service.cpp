@@ -176,7 +176,7 @@ Json LedgerService::create_invitation(const SessionContext& context, const Json&
 
 Json LedgerService::list_invitations(const SessionContext& context, const Json& data) {
   const std::int64_t ledger_id = require_int(data, "ledger_id", "ledger_id");
-  require_membership(ledger_id, context.user.id);
+  require_admin_membership(ledger_id, context.user.id);
   Json result = Json::array();
   for (const auto& invitation : repo_.list_invitations(ledger_id)) {
     result.push_back(Json{{"id", invitation.id},
@@ -192,7 +192,7 @@ Json LedgerService::revoke_invitation(const SessionContext& context, const Json&
   const std::int64_t ledger_id = require_int(data, "ledger_id", "ledger_id");
   const std::int64_t invitation_id = require_int(data, "invitation_id", "invitation_id");
   require_admin_membership(ledger_id, context.user.id);
-  if (!repo_.revoke_invitation(invitation_id)) {
+  if (!repo_.revoke_invitation(ledger_id, invitation_id)) {
     throw conflict("invitation is not revocable");
   }
   repo_.insert_log(ledger_id, context.user.id, "INVITATION_REVOKE", "invitation", invitation_id,

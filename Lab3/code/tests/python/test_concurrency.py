@@ -262,6 +262,67 @@ def main() -> int:
               and all(item == "OK" or item.startswith("INVITE_INVALID") for item in join_results),
               f"invite single use: {join_results}")
 
+        # 9) 越权撤销其他账本的邀请码必须被拒绝（回归：revoke 只按 invitation_id 更新）
+        bob_ledger = bob.call("ledger.create", {"name": "Bob Second Ledger"}, bob_token)["ledger"]
+        other_invite = bob.call("ledger.invite.create", {"ledger_id": bob_ledger["id"]}, bob_token)
+        expect_error(
+            lambda: alice.call(
+                "ledger.invite.revoke",
+                {"ledger_id": 1, "invitation_id": other_invite["invitation_id"]},
+                alice_token,
+            ),
+            "STATE_CONFLICT",
+            "cross-ledger invitation revoke rejected",
+        )
+        bob_invites = bob.call("ledger.invite.list", {"ledger_id": bob_ledger["id"]}, bob_token)
+        still = next(i for i in bob_invites["invitations"] if i["id"] == other_invite["invitation_id"])
+        check(still["status"] == "UNUSED", "other ledger invitation remains UNUSED")
+        # 9b) 普通成员/审核员不能查看邀请码列表（仅管理员）
+        expect_error(
+            lambda: bob.call("ledger.invite.list", {"ledger_id": 1}, bob_token),
+            "FORBIDDEN",
+            "invite list admin only",
+        )
+
+        # 10) 并发编辑同一记录：同一 version 的两个请求只能成功一个
+        edit_id = created[0]
+        edit_entry = alice.call("entry.get", {"entry_id": edit_id}, alice_token)["entry"]
+        edit_version = edit_entry["version"]
+        edit_results: list[str] = []
+
+        def submit_edit(amount_text: str) -> None:
+            client = Client(port)
+            try:
+                client.call(
+                    "entry.update",
+                    {
+                        **base_entry,
+                        "entry_id": edit_id,
+                        "version": edit_version,
+                        "amount": amount_text,
+                        "note": "concurrent edit",
+                        "request_key": uuid.uuid4().hex,
+                    },
+                    alice_token,
+                )
+                edit_results.append("OK")
+            except RuntimeError as error:
+                edit_results.append(str(error))
+            finally:
+                client.close()
+
+        edit_threads = [
+            threading.Thread(target=submit_edit, args=("11.00",)),
+            threading.Thread(target=submit_edit, args=("12.00",)),
+        ]
+        for thread in edit_threads:
+            thread.start()
+        for thread in edit_threads:
+            thread.join()
+        check(sum(1 for item in edit_results if item == "OK") == 1
+              and all(item == "OK" or item.startswith("STATE_CONFLICT") for item in edit_results),
+              f"concurrent edit only one wins: {edit_results}")
+
         alice.close()
         bob.close()
     finally:

@@ -36,3 +36,5 @@ Lab3/code/client/build/
 Lab3/code/client/dist/
 Lab3/code/client/*.spec
 Lab3/code/client/ledger_server.exe
+
+Lab3/code/build-cov/
